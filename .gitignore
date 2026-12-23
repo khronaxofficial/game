@@ -1,0 +1,47 @@
+# Unity generated folders (regenerable — never commit)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]serSettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+[Aa]ssets/AssetStoreTools*
+[Aa]ssets/StreamingAssets/aa*
+
+# Keep .meta files: they are required for committed assets
+
+# IDE / editor cruft
+.vs/
+.vscode/
+.idea/
+.codeartsdoer/
+.security/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.userprefs
+*.tmp
+*.pidb
+*.booproj
+*.svd
+*.opendb
+*.VC.db
+*.stackdump
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Unity misc
+sysinfo.txt
+ExportedObj/
+*.unityproj
+*.apk
+*.aab
+*.unitypackage

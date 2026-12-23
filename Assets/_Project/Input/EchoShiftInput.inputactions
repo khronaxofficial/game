@@ -1,0 +1,217 @@
+{
+    "name": "EchoShiftInput",
+    "maps": [
+        {
+            "name": "Player",
+            "id": "e5f1a2b3-1001-4c8d-9a01-000000000001",
+            "actions": [
+                {
+                    "name": "Move",
+                    "type": "Value",
+                    "expectedControlType": "Vector2",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000010"
+                },
+                {
+                    "name": "Look",
+                    "type": "Value",
+                    "expectedControlType": "Vector2",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000011"
+                },
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000012"
+                },
+                {
+                    "name": "Sprint",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000013"
+                },
+                {
+                    "name": "Crouch",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000014"
+                },
+                {
+                    "name": "Interact",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000015"
+                },
+                {
+                    "name": "Record",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000016"
+                },
+                {
+                    "name": "Rewind",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000017"
+                },
+                {
+                    "name": "Pause",
+                    "type": "Button",
+                    "expectedControlType": "Button",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000018"
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "WASD",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000020",
+                    "path": "2DVector",
+                    "isComposite": true,
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "up",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000021",
+                    "path": "<Keyboard>/w",
+                    "isPartOfComposite": true,
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "down",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000022",
+                    "path": "<Keyboard>/s",
+                    "isPartOfComposite": true,
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "left",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000023",
+                    "path": "<Keyboard>/a",
+                    "isPartOfComposite": true,
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "right",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000024",
+                    "path": "<Keyboard>/d",
+                    "isPartOfComposite": true,
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Gamepad Left Stick",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000025",
+                    "path": "<Gamepad>/leftStick",
+                    "action": "Move",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Mouse Delta",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000026",
+                    "path": "<Mouse>/delta",
+                    "action": "Look",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Gamepad Right Stick",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000027",
+                    "path": "<Gamepad>/rightStick",
+                    "action": "Look",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Space",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000028",
+                    "path": "<Keyboard>/space",
+                    "action": "Jump",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Gamepad South",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000029",
+                    "path": "<Gamepad>/buttonSouth",
+                    "action": "Jump",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Left Shift",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002a",
+                    "path": "<Keyboard>/leftShift",
+                    "action": "Sprint",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Left Ctrl",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002b",
+                    "path": "<Keyboard>/leftCtrl",
+                    "action": "Crouch",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "E",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002c",
+                    "path": "<Keyboard>/e",
+                    "action": "Interact",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Gamepad West",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002d",
+                    "path": "<Gamepad>/buttonWest",
+                    "action": "Interact",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "R",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002e",
+                    "path": "<Keyboard>/r",
+                    "action": "Record",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Q",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-00000000002f",
+                    "path": "<Keyboard>/q",
+                    "action": "Rewind",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Escape",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000030",
+                    "path": "<Keyboard>/escape",
+                    "action": "Pause",
+                    "processors": "",
+                    "groups": ""
+                },
+                {
+                    "name": "Gamepad Start",
+                    "id": "e5f1a2b3-1001-4c8d-9a01-000000000031",
+                    "path": "<Gamepad>/start",
+                    "action": "Pause",
+                    "processors": "",
+                    "groups": ""
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
