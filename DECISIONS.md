@@ -3,6 +3,67 @@
 Significant implementation decisions, newest first. Each entry notes status and
 reversibility.
 
+## D-017 — VolumeProfile components must be embedded as sub-assets
+
+**Date:** 2026-12-24 · **Status:** active
+
+`profile.Add<T>()` creates loose in-memory ScriptableObjects; without
+`AssetDatabase.AddObjectToAsset(component, profile)` they never serialize —
+the saved profile had `components: []`, so **no post-processing** (ACES,
+exposure, bloom, vignette, grain) **ever applied** to captures or play mode
+despite the overrides being set in code. Symptom: exposure changes measured
+zero effect in `Logs/img_stats.py` while light changes did. Rule: generated
+assets that hold sub-objects must embed them explicitly, then `SaveAssets`
+and re-import the asset.
+
+## D-016 — Prop placement is data-driven: size dump + overlap checker
+
+**Date:** 2026-12-24 · **Status:** active
+
+`StationKit.Place()` logs every prop's final bounds size and center, and
+`WarnOverlappingProps()` pairwise-checks strict bounds intersection
+(> 1 cm on all three axes) after the dressing pass. The first run found 17
+interpenetrations (including a dropped console covering the player spawn);
+all were fixed from the logged numbers, not from screenshots. Touching and
+stacking are allowed; only strict overlap fails. Current state: 0 overlaps
+among 35 props.
+
+## D-015 — Kenney kit uniformly scaled 3.00× (door-calibrated)
+
+**Date:** 2026-12-24 · **Status:** active
+
+The Kenney Space Station Kit FBXes are ~1/3 real-world scale (`door-single`
+measures 0.40 × 0.70 m native). `StationKit.Load()` calibrates a uniform
+`Scale = DoorHeight / nativeDoorHeight` (3.00×) from the kit's own door;
+`Place()` and `Measure()` apply it everywhere. Before this, every prop
+rendered doll-house sized — the root cause of consoles reading as "basic
+blocks". Gotcha: `Place()`'s third parameter is `bottomY` (elevation); the
+y inside the position vector is ignored — props ground to the floor by
+default.
+
+## D-014 — Visual pass is calibrated objectively, not by eye
+
+**Date:** 2026-12-24 · **Status:** active
+
+Brightness is measured per iteration with `Logs/img_stats.py` (mean
+luminance, percentile, near-black and clipped percentages) over four fixed
+`ScenePreview` captures; target band 0.20–0.28 mean. The vision model
+proves unreliable for this (reports bright measured lamps as "dull gray
+bars", real-sized chairs as "doll-house"), so numbers + the user's eyes in
+the editor are the only accepted judges. ACES crushes dim input to black —
+dim areas need more in-scene light, not more global exposure.
+
+## D-013 — URP 17.7 adopted now (executes D-001)
+
+**Date:** 2026-12-24 · **Status:** active (supersedes D-001's deferral)
+
+The Stage 3 visual pass runs on URP 17.7 with a code-generated pipeline
+asset, SSAO renderer feature, and a PBR Lit material library packed from
+CC0 textures (metalness ×0.7 — full-metal PBR has zero diffuse albedo and
+read as a black void under baked GI). Baked GI with OpenImage denoisers,
+20 texels/m. The built-in pipeline path is closed; D-001's "revisit before
+art pass" is resolved.
+
 ## D-012 — Echo replay restores recorded outcomes, not blind toggles
 
 **Date:** 2026-12-24 · **Status:** active

@@ -56,6 +56,19 @@ Legend: [x] done & verified · [~] in progress · [ ] not started
 
 **Acceptance:** three-switch puzzle solvable with multiple Echoes.
 
+## Stage 3 — Visual Pass (test scene; in progress)
+
+- [x] URP 17.7 pipeline + PBR material library (CC0 textures, baked GI) — D-013
+- [x] Kenney Space Station Kit props at calibrated 3.00× scale — D-015
+- [x] Full dressing pass: 35 props, 0 bounds overlaps — D-016
+- [x] Hero chamber: kit door + console bank + interactable console
+- [x] Disaster storytelling: red alert beacons, tipped/knocked/dropped props
+- [x] Post-processing stack actually applying (profile sub-asset fix) — D-017
+- [x] Brightness calibrated per-view via `Logs/img_stats.py` — D-014
+- [ ] User review of iteration 15 (walk the scene in the editor)
+- [ ] Residual fixes from user feedback
+- [ ] Level 01 room layouts built from this foundation (Khronos facility)
+
 ## Milestone 4 — Stealth
 
 - [ ] Sentinel Drone: state machine (Patrol/Suspicious/Investigate/Search/Alert)
@@ -87,6 +100,6 @@ Legend: [x] done & verified · [~] in progress · [ ] not started
 ## Known open items
 
 - Low-ceiling stand-up check for crouch (add with level design).
-- URP adoption decision (D-001) before art pass.
+- ~~URP adoption decision (D-001) before art pass.~~ Resolved: URP 17.7 active (D-013).
 - Pause menu wiring (Pause action exists, no handler yet — UI milestone).- Echo audio (spawn/playback digital texture) — audio milestone.
 - Echo visual is a placeholder capsule; replace with the art-pass hologram.

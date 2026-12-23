@@ -133,6 +133,26 @@ PROJ="C:\\Users\\m.jashwanth reddy\\IDEProjects\\game"
 Check compile errors with `grep "error CS" Logs/setup.log`; read NUnit XML
 results from `Logs/*.xml`.
 
+### Scene generation pipeline (Stage 3)
+
+`TestSceneBuilder` + `RenderingSetup` regenerate the whole look from code:
+
+- **StationKit** loads Kenney kit FBXes at a uniform 3.00× scale
+  calibrated from the kit's own door (D-015). `Place()` grounds props,
+  takes elevation via its `bottomY` parameter (the y inside the position
+  vector is ignored), and logs each prop's final bounds size and center.
+- **Overlap checker** fails any strict bounds intersection (> 1 cm on all
+  three axes) after the dressing pass (D-016) — currently 0 overlaps among
+  35 props.
+- **Preview loop:** `ScenePreview.Capture` renders 4 fixed views, then
+  `python Logs/img_stats.py Logs/preview_*.png` measures mean luminance
+  (target 0.20–0.28; ACES crushes anything dimmer to black). Brightness is
+  judged by these numbers and the user's eyes, not by the vision model
+  (D-014).
+- **Post profile:** components are embedded via
+  `AssetDatabase.AddObjectToAsset` (D-017) — without this the profile
+  saves with `components: []` and post-processing silently never applies.
+
 ## 8. Coding Rules
 
 - `[SerializeField] private` for tunables; `FormerlySerializedAs` on renames.

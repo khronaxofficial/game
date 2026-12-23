@@ -83,10 +83,28 @@ omniscient; detection is communicated with light, audio and a HUD indicator.
 
 ## 7. Level 01 — "Awakening"
 
-Abandoned futuristic research facility. Beats: containment room wake-up →
-movement corridor → interaction tutorial → recording/rewind chamber →
-three-switch puzzle room → security corridor with Sentinel Drone → exit
-sequence. Mechanics are taught through play, not text dumps.
+Set in the **Khronos Research Facility**: an underground research complex
+built around a central temporal reactor, abandoned after a catastrophic
+experiment. Five sectors (Containment; Medical & Observation; Engineering;
+Security & Archive; Temporal Research Core) and seven rooms:
+
+| # | Room | Role in Chapter 1 |
+|---|---|---|
+| 01 | Subject 07 Containment Chamber | wake-up |
+| 02 | Medical Recovery | recovery, interaction tutorial |
+| 03 | Observation Gallery | first "wow" environment |
+| 04 | Engineering Power Hall | recording/rewind chamber |
+| 05 | Security Checkpoint | three-switch puzzle room |
+| 06 | Khronos Research Archive | security corridor + Sentinel Drone |
+| 07 | Temporal Research Core | Chapter 1 climax |
+
+A **Khronos Central Control Station** hub connects the sectors. Design
+principle: **every room must be visually recognizable even without its
+name displayed** — silhouette, lighting color and props tell the player
+where they are. Beats: containment wake-up → movement corridor →
+interaction tutorial → recording/rewind chamber → three-switch puzzle room
+→ security corridor with Sentinel Drone → exit sequence. Mechanics are
+taught through play, not text dumps.
 
 ## 8. Art & Audio Direction
 
@@ -96,9 +114,12 @@ materials; atmospheric fog; minimal futuristic UI; controlled particles for
 temporal distortion. Audio: quiet facility ambience, hologram digital
 textures, clear switch/door feedback, drone detection stingers.
 
-**Current status:** all scene geometry and materials in the repository are
-**placeholders** (grey boxes, emissive switch/lamp materials) and are not
-final art.
+**Current status:** the test scene (M3 sandbox) now runs the target look:
+URP 17.7 with PBR CC0 materials, baked GI, Kenney Space Station Kit props at
+calibrated real-world scale, moody practical lighting with emissive strips,
+red containment-breach alerts, and the cinematic post stack (ACES, bloom,
+vignette, grain). Level 01's final room layouts are still to be built from
+this foundation.
 
 ## 9. UI & Game Flow
 

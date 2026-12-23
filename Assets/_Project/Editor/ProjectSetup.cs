@@ -22,6 +22,7 @@ namespace EchoShift.EditorTools
             EnsureFolders();
             CreatePlayerConfig();
             CreateEchoConfig();
+            RenderingSetup.Generate();
             TestSceneBuilder.Build();
             AssetDatabase.SaveAssets();
             Debug.Log("[EchoShift] Project setup complete.");
