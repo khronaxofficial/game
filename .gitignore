@@ -45,3 +45,7 @@ ExportedObj/
 *.apk
 *.aab
 *.unitypackage
+# Third-party asset staging (large binaries, re-downloadable from sources in ThirdParty/README.md)
+ThirdParty/*
+!ThirdParty/README.md
+!ThirdParty/Tools/

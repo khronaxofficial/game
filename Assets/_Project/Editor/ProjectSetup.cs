@@ -24,6 +24,23 @@ namespace EchoShift.EditorTools
             Debug.Log("[EchoShift] Project setup complete.");
         }
 
+        [MenuItem("Echo Shift/Open Test Scene")]
+        public static void OpenTestScene()
+        {
+            const string scenePath = "Assets/_Project/Scenes/TestScene.unity";
+            if (System.IO.File.Exists(scenePath))
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(
+                    scenePath, UnityEditor.SceneManagement.OpenSceneMode.Single);
+                Debug.Log($"[EchoShift] Opened {scenePath}");
+            }
+            else
+            {
+                Debug.LogError($"[EchoShift] Scene not found at {scenePath}. " +
+                                "Run 'Echo Shift > Generate Project Assets' first.");
+            }
+        }
+
         private static void EnsureFolders()
         {
             string[] folders =

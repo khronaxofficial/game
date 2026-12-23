@@ -65,7 +65,7 @@ namespace EchoShift.EditorTools
             {
                 material.EnableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", emission.Value);
-                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
             }
             AssetDatabase.CreateAsset(material, path);
             return material;
