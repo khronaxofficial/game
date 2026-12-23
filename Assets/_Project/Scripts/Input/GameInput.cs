@@ -31,6 +31,7 @@ namespace EchoShift.PlayerInput
         public override bool InteractPressedThisFrame => interactAction != null && interactAction.WasPressedThisFrame();
         public override bool RecordPressedThisFrame => recordAction != null && recordAction.WasPressedThisFrame();
         public override bool RewindPressedThisFrame => rewindAction != null && rewindAction.WasPressedThisFrame();
+        public override bool RewindHeld => rewindAction != null && rewindAction.IsPressed();
         public override bool PausePressedThisFrame => pauseAction != null && pauseAction.WasPressedThisFrame();
 
         private void Awake()

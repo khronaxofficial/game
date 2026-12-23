@@ -22,6 +22,7 @@ namespace EchoShift.PlayerInput
         public abstract bool InteractPressedThisFrame { get; }
         public abstract bool RecordPressedThisFrame { get; }
         public abstract bool RewindPressedThisFrame { get; }
+        public abstract bool RewindHeld { get; }
         public abstract bool PausePressedThisFrame { get; }
     }
 }

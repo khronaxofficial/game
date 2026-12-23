@@ -27,6 +27,16 @@ namespace EchoShift.EditorTools
             so.ApplyModifiedProperties();
         }
 
+        public static void Set(UnityEngine.Object target, string fieldName, Vector3 value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(fieldName);
+            if (prop == null)
+                throw new InvalidOperationException($"Field '{fieldName}' not found on {target.GetType().Name}.");
+            prop.vector3Value = value;
+            so.ApplyModifiedProperties();
+        }
+
         public static void Set(UnityEngine.Object target, string fieldName, string value)
         {
             var so = new SerializedObject(target);

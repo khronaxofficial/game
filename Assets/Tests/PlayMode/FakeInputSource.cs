@@ -17,6 +17,7 @@ namespace EchoShift.Tests
         public bool interactPressed;
         public bool recordPressed;
         public bool rewindPressed;
+        public bool rewindHeld;
         public bool pausePressed;
 
         public override Vector2 Move => move;
@@ -27,6 +28,7 @@ namespace EchoShift.Tests
         public override bool InteractPressedThisFrame => interactPressed;
         public override bool RecordPressedThisFrame => recordPressed;
         public override bool RewindPressedThisFrame => rewindPressed;
+        public override bool RewindHeld => rewindHeld;
         public override bool PausePressedThisFrame => pausePressed;
     }
 }

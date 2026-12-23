@@ -1,6 +1,8 @@
+using EchoShift.Environment;
 using EchoShift.Interaction;
 using EchoShift.Player;
 using EchoShift.PlayerInput;
+using EchoShift.TimeSystem;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,13 +10,16 @@ using UnityEngine.InputSystem;
 
 namespace EchoShift.EditorTools
 {
-    /// <summary>
-    /// Builds the Milestone 1 test scene: a room with lights, a jumpable platform,
-    /// a wall switch with an indicator light, and the full player rig
-    /// (CharacterController + camera + input + interactor + prompt UI).
-    /// All placeholder geometry is created from primitives with honest
-    /// placeholder materials.
-    /// </summary>
+        /// <summary>
+        /// Builds the test scene: a room with lights, a jumpable platform, a
+        /// wall switch with an indicator light, and the full player rig
+        /// (CharacterController + camera + input + interactor + prompt UI +
+        /// the Milestone 2 temporal rig). Milestone 2 also adds the
+        /// north-west Echo chamber: a sliding door driven by the main test
+        /// switch, with a console switch inside.
+        /// All placeholder geometry is created from primitives with honest
+        /// placeholder materials.
+        /// </summary>
     public static class TestSceneBuilder
     {
         private const string ScenePath = "Assets/_Project/Scenes/TestScene.unity";
@@ -25,9 +30,10 @@ namespace EchoShift.EditorTools
         {
             var config = AssetDatabase.LoadAssetAtPath<PlayerConfig>(ProjectSetup.ConfigPath);
             var inputAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ProjectSetup.InputAssetPath);
-            if (config == null || inputAsset == null)
+            var echoConfig = AssetDatabase.LoadAssetAtPath<EchoConfig>(ProjectSetup.EchoConfigPath);
+            if (config == null || inputAsset == null || echoConfig == null)
             {
-                Debug.LogError("[EchoShift] Missing PlayerConfig or EchoShiftInput asset; run 'Echo Shift > Generate Project Assets' first.");
+                Debug.LogError("[EchoShift] Missing PlayerConfig, EchoConfig or EchoShiftInput asset; run 'Echo Shift > Generate Project Assets' first.");
                 return;
             }
 
@@ -40,11 +46,14 @@ namespace EchoShift.EditorTools
             Material switchOn = LoadOrCreateMaterial("ES_SwitchOn", new Color(0.55f, 0.28f, 0.06f), new Color(1f, 0.55f, 0.15f) * 2.5f);
             Material lampOff = LoadOrCreateMaterial("ES_LampOff", new Color(0.08f, 0.10f, 0.12f));
             Material lampOn = LoadOrCreateMaterial("ES_LampOn", new Color(0.15f, 0.45f, 0.75f), new Color(0.2f, 0.75f, 1f) * 2.5f);
+            Material doorMat = LoadOrCreateMaterial("ES_Door", new Color(0.12f, 0.13f, 0.15f));
+            Material echoMat = LoadOrCreateEchoMaterial("ES_Echo");
 
             BuildRoom(floorMat, wallMat, platformMat);
             BuildLighting();
-            BuildPlayerRig(config, inputAsset);
-            BuildSwitch(switchOff, switchOn, lampOff, lampOn, config);
+            BuildPlayerRig(config, inputAsset, echoConfig, echoMat);
+            SwitchObject testSwitch = BuildSwitch(switchOff, switchOn, lampOff, lampOn, config);
+            BuildEchoChamber(wallMat, doorMat, switchOff, switchOn, testSwitch);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -127,7 +136,7 @@ namespace EchoShift.EditorTools
             accentLight.range = 8f;
         }
 
-        private static void BuildPlayerRig(PlayerConfig config, InputActionAsset inputAsset)
+        private static void BuildPlayerRig(PlayerConfig config, InputActionAsset inputAsset, EchoConfig echoConfig, Material echoMaterial)
         {
             var player = new GameObject("Player");
             player.tag = "Player";
@@ -168,9 +177,29 @@ namespace EchoShift.EditorTools
             SerializedField.Set(interactor, "input", gameInput);
             SerializedField.Set(interactor, "viewCamera", camera);
             SerializedField.Set(interactor, "range", config.InteractionRange);
+
+            // Temporal rig: recorder + rewind controller on the player,
+            // Echo manager beside it.
+            var recorder = player.AddComponent<TimeRecorder>();
+            SerializedField.Set(recorder, "config", echoConfig);
+            SerializedField.Set(recorder, "interactor", interactor);
+            SerializedField.Set(recorder, "playerController", playerController);
+
+            var echoManagerGo = new GameObject("EchoManager");
+            var echoManager = echoManagerGo.AddComponent<EchoManager>();
+            SerializedField.Set(echoManager, "config", echoConfig);
+            SerializedField.Set(echoManager, "echoMaterial", echoMaterial);
+
+            var timeController = player.AddComponent<TimeController>();
+            SerializedField.Set(timeController, "input", gameInput);
+            SerializedField.Set(timeController, "recorder", recorder);
+            SerializedField.Set(timeController, "playerController", playerController);
+            SerializedField.Set(timeController, "playerCamera", playerCamera);
+            SerializedField.Set(timeController, "echoManager", echoManager);
+            SerializedField.Set(timeController, "config", echoConfig);
         }
 
-        private static void BuildSwitch(Material offMat, Material onMat, Material lampOff, Material lampOn, PlayerConfig config)
+        private static SwitchObject BuildSwitch(Material offMat, Material onMat, Material lampOff, Material lampOn, PlayerConfig config)
         {
             var panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
             panel.name = "TestSwitch";
@@ -180,6 +209,7 @@ namespace EchoShift.EditorTools
 
             var sw = panel.AddComponent<SwitchObject>();
             SerializedField.Set(sw, "prompt", "Press E to flip switch");
+            SerializedField.Set(sw, "stableId", "switch.test");
             SerializedField.Set(sw, "visualRenderer", panel.GetComponent<Renderer>());
             SerializedField.Set(sw, "offMaterial", offMat);
             SerializedField.Set(sw, "onMaterial", onMat);
@@ -206,6 +236,7 @@ namespace EchoShift.EditorTools
             SerializedField.Set(lampSwitch, "visualRenderer", lamp.GetComponent<Renderer>());
             SerializedField.Set(lampSwitch, "offMaterial", lampOff);
             SerializedField.Set(lampSwitch, "onMaterial", lampOn);
+            SerializedField.Set(lampSwitch, "stableId", "lamp.test");
 
             // Prompt UI root stays active; the TextMesh child toggles visibility.
             var promptRoot = new GameObject("InteractionPromptUI");
@@ -223,6 +254,85 @@ namespace EchoShift.EditorTools
             var interactor = Object.FindAnyObjectByType<PlayerInteractor>();
             SerializedField.Set(promptUI, "interactor", interactor);
             SerializedField.Set(promptUI, "textMesh", textMesh);
+
+            return sw;
+        }
+
+        /// <summary>
+        /// North-west chamber: a walled-off room whose sliding door is driven
+        /// by the main test switch, plus a console switch inside. This is the
+        /// sandbox for the Echo mechanic: record flipping the main switch,
+        /// rewind, and watch an Echo open the door for you.
+        /// </summary>
+        private static void BuildEchoChamber(Material wallMat, Material doorMat, Material switchOff, Material switchOn, SwitchObject testSwitch)
+        {
+            // East wall of the chamber (x = -6, spanning z 2..12).
+            CreateWall("ChamberWall_East", new Vector3(-6f, 2f, 7f), new Vector3(0.5f, 4f, 10f), wallMat);
+
+            // South wall (z = 2) in two segments, leaving a 2.4 m door gap at x in [-9.6, -7.2].
+            CreateWall("ChamberWall_SouthA", new Vector3(-10.8f, 2f, 2f), new Vector3(2.4f, 4f, 0.5f), wallMat);
+            CreateWall("ChamberWall_SouthB", new Vector3(-6.6f, 2f, 2f), new Vector3(1.2f, 4f, 0.5f), wallMat);
+
+            // Sliding door in the gap; sinks into the floor while the switch is on.
+            var door = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            door.name = "ChamberDoor";
+            door.transform.localScale = new Vector3(2.4f, 3.2f, 0.3f);
+            door.transform.position = new Vector3(-8.4f, 1.6f, 2f);
+            door.GetComponent<Renderer>().sharedMaterial = doorMat;
+            var slidingDoor = door.AddComponent<SlidingDoor>();
+            SerializedField.Set(slidingDoor, "trigger", testSwitch);
+            SerializedField.Set(slidingDoor, "openOffset", new Vector3(0f, -3.2f, 0f));
+
+            // Console switch inside the chamber.
+            var console = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            console.name = "ChamberConsole";
+            console.transform.localScale = new Vector3(0.6f, 1.2f, 0.4f);
+            console.transform.position = new Vector3(-11.4f, 0.6f, 7f);
+            console.GetComponent<Renderer>().sharedMaterial = switchOff;
+            var consoleSwitch = console.AddComponent<SwitchObject>();
+            SerializedField.Set(consoleSwitch, "prompt", "Press E to activate console");
+            SerializedField.Set(consoleSwitch, "visualRenderer", console.GetComponent<Renderer>());
+            SerializedField.Set(consoleSwitch, "offMaterial", switchOff);
+            SerializedField.Set(consoleSwitch, "onMaterial", switchOn);
+            SerializedField.Set(consoleSwitch, "stableId", "switch.chamber");
+
+            // Cyan accent light inside the chamber.
+            var accent = new GameObject("AccentLight_Chamber");
+            accent.transform.position = new Vector3(-9f, 3.4f, 7f);
+            var light = accent.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(0.2f, 0.75f, 1f);
+            light.intensity = 2f;
+            light.range = 9f;
+        }
+
+        /// <summary>
+        /// Translucent cyan hologram material (Standard shader, transparent
+        /// mode). Created once and shared by every Echo body.
+        /// </summary>
+        private static Material LoadOrCreateEchoMaterial(string name)
+        {
+            string path = $"{MaterialsDir}/{name}.mat";
+            var existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null)
+                return existing;
+
+            var material = new Material(Shader.Find("Standard"));
+            material.name = name;
+            material.SetFloat("_Mode", 3f); // Transparent
+            material.SetColor("_Color", new Color(0.25f, 0.85f, 1f, 0.45f));
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetInt("_ZWrite", 0);
+            material.DisableKeyword("_ALPHATEST_ON");
+            material.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            material.renderQueue = 3000;
+            material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", new Color(0.1f, 0.6f, 0.9f));
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            AssetDatabase.CreateAsset(material, path);
+            return material;
         }
     }
 }

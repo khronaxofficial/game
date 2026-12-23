@@ -1,6 +1,6 @@
 # ECHO SHIFT — Game Design Document
 
-Version 0.1 — Milestone 1 (Foundation). Status: **active, synchronized with implementation.**
+Version 0.2 — Milestone 2 (Time System). Status: **active, synchronized with implementation.**
 
 ## 1. Overview
 
@@ -23,12 +23,15 @@ become part of the solution."*
 ## 2. Core Loop
 
 1. **Observe** — read the room: switches, doors, hazards, drone patrol.
-2. **Record** — press `R` to start recording a plan (up to 60 s, 20 samples/s).
-3. **Rewind** — press `Q` to snap back to the recording start; the recording is
-   preserved and spawns as an **Echo**.
+2. **Record** — press `R` to start a new take (up to 60 s, 20 samples/s; a
+   new press discards the previous take).
+3. **Rewind** — hold `Q` to scrub backward through the take (3× speed);
+   release to confirm. Scrubbing all the way to the take start
+   auto-completes. The remainder of the take spawns as an **Echo**.
 4. **Cooperate** — while the Echo replays its actions, the player acts freely;
    Echoes and player together satisfy puzzle conditions.
-5. **Repeat** — up to 3 concurrent Echoes (configurable) for multi-step puzzles.
+5. **Repeat** — up to 3 concurrent Echoes (configurable); the oldest is
+   recycled first.
 
 Failure (detection, wrong switch order, death) restarts from the last
 checkpoint with the world reset but the player's knowledge intact.
@@ -45,10 +48,17 @@ at the binding level (gamepad bindings included) and can be expanded later.
 
 ## 4. Time & Echo System (gameplay rules)
 
-- Recording captures position, rotation, movement state and timestamped
-  interaction events with stable target identifiers.
-- Rewind restores the **player** to the recording start and spawns one Echo;
-  the world is **not** globally rewound (explicit, per-system state rules).
+- Recording is **take-based**: `R` starts a fresh take (discarding any
+  previous one); the buffer keeps the newest 60 s. It captures position,
+  yaw, crouch state and timestamped interaction events with stable target
+  identifiers.
+- Rewind: hold `Q` to scrub the **player only** backward through the take
+  (3× speed); release to confirm, scrub-to-start to auto-complete. The
+  remainder of the take is consumed and spawns one Echo; the world is
+  **not** globally rewound (explicit, per-system state rules).
+- Echo replay restores the **recorded outcome** of each interaction (a
+  switch the player turned ON stays ON when the Echo presses it — replay
+  never blindly toggles and undoes the solution).
 - Echoes look like translucent cyan holograms, emit soft digital audio, and
   can activate any object implementing the shared interaction contract.
 - Echo interactions fire once per recorded event — never per frame.

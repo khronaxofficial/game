@@ -1,4 +1,5 @@
 using EchoShift.Player;
+using EchoShift.TimeSystem;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,12 +14,14 @@ namespace EchoShift.EditorTools
     {
         public const string ConfigPath = "Assets/_Project/Config/PlayerConfig.asset";
         public const string InputAssetPath = "Assets/_Project/Input/EchoShiftInput.inputactions";
+        public const string EchoConfigPath = "Assets/_Project/Config/EchoConfig.asset";
 
         [MenuItem("Echo Shift/Generate Project Assets")]
         public static void GenerateAll()
         {
             EnsureFolders();
             CreatePlayerConfig();
+            CreateEchoConfig();
             TestSceneBuilder.Build();
             AssetDatabase.SaveAssets();
             Debug.Log("[EchoShift] Project setup complete.");
@@ -74,6 +77,20 @@ namespace EchoShift.EditorTools
             var config = ScriptableObject.CreateInstance<PlayerConfig>();
             AssetDatabase.CreateAsset(config, ConfigPath);
             Debug.Log($"[EchoShift] Created {ConfigPath}");
+        }
+
+        private static void CreateEchoConfig()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<EchoConfig>(EchoConfigPath);
+            if (existing != null)
+            {
+                Debug.Log("[EchoShift] EchoConfig already exists, skipping.");
+                return;
+            }
+
+            var config = ScriptableObject.CreateInstance<EchoConfig>();
+            AssetDatabase.CreateAsset(config, EchoConfigPath);
+            Debug.Log($"[EchoShift] Created {EchoConfigPath}");
         }
     }
 }

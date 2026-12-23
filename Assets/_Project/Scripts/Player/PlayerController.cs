@@ -64,6 +64,21 @@ namespace EchoShift.Player
             Velocity = controller.velocity;
         }
 
+        /// <summary>
+        /// Teleports the capsule to a recorded pose and clears all motion
+        /// state. Used by the rewind system; also the future
+        /// checkpoint-restart hook.
+        /// </summary>
+        public void TeleportTo(Vector3 position, float yaw)
+        {
+            controller.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            planarVelocity = Vector3.zero;
+            planarSmoothing = Vector3.zero;
+            verticalVelocity = 0f;
+            controller.enabled = true;
+        }
+
         private Vector3 ComputeTargetPlanarVelocity()
         {
             Vector2 move = input.Move;

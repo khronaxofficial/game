@@ -1,6 +1,6 @@
 # ECHO SHIFT — Technical Design
 
-Version 0.1 — Milestone 1. Synchronized with implementation unless noted.
+Version 0.2 — Milestone 2. Synchronized with implementation unless noted.
 
 ## 1. Environment
 
@@ -17,16 +17,21 @@ Version 0.1 — Milestone 1. Synchronized with implementation unless noted.
 ```
 Assets/
   _Project/
-    Config/          PlayerConfig.asset (ScriptableObject)
+    Config/          PlayerConfig.asset, EchoConfig.asset (ScriptableObjects)
     Input/           EchoShiftInput.inputactions
     Scenes/          TestScene.unity
-    Art/Materials/   placeholder materials (ES_*)
+    Art/Materials/   placeholder materials (ES_*, incl. ES_Echo hologram)
     Scripts/         EchoShift.Runtime.asmdef  (all gameplay code)
       Input/         PlayerInputSource, GameInput
       Player/        PlayerConfig, PlayerController, PlayerCamera
       Interaction/   IInteractable, InteractableBase, SwitchObject,
-                     PlayerInteractor, InteractionPromptUI
-    Editor/          EchoShift.Editor.asmdef (ProjectSetup, TestSceneBuilder)
+                     PlayerInteractor, InteractionPromptUI, InteractionRegistry
+      TimeSystem/    TimelineSample, TimelineEvent, RecordingData, EchoConfig,
+                     TimeRecorder, TimeController, EchoManager, EchoPlayback,
+                     EchoInteractor
+      Environment/   SlidingDoor
+    Editor/          EchoShift.Editor.asmdef (ProjectSetup, TestSceneBuilder,
+                     SerializedField)
   Tests/
     EditMode/        EchoShift.EditModeTests.asmdef
     PlayMode/        EchoShift.PlayModeTests.asmdef (FakeInputSource, rigs)
@@ -79,16 +84,30 @@ GameInput.InteractPressedThisFrame ─▶ PlayerInteractor.Update
   └─ InteractWith(target) ─▶ IInteractable.Interact(gameObject) ─▶ events
 ```
 
-## 6. Planned: Time/Echo System (Milestone 2 — design locked, not built)
+## 6. Time/Echo System (Milestone 2 — built as designed)
 
-- `RecordingData`: fixed ring buffer of samples (position, rotation, flags) at
-  20 Hz + timestamped interaction events with stable target IDs (GUIDs).
-- Playback: interpolated kinematic transform on an Echo prefab; interactions
-  fired once per event when playback time crosses the timestamp; targets
-  resolved via an interaction registry (stable IDs), missing/disabled targets
-  skipped safely.
-- Rewind restores the player transform only; per-system world-state rules are
-  explicit (puzzle state persists by design; hazards reset).
+- **Recording** (`TimeRecorder` + `RecordingData`): take-based; `R` starts a
+  fresh take. Fixed-rate samples (20 Hz default, `EchoConfig.SampleRateHz`)
+  with synthetic evenly spaced timestamps; the buffer trims to a 60 s
+  window. Interaction events are captured from `PlayerInteractor.Interacted`
+  with the target's stable ID and resulting boolean state.
+- **Rewind** (`TimeController`): hold `Q` to scrub the player backward at
+  3×; player systems freeze (components disabled) during the scrub;
+  release (or scrub to start) consumes the take from the cursor, teleports
+  the player via `PlayerController.TeleportTo`, and hands the remainder to
+  the Echo manager.
+- **Echo playback** (`EchoManager` + `EchoPlayback`): kinematic capsule
+  hologram (code-built when no prefab is assigned; translucent cyan
+  `ES_Echo` material), interpolated movement + crouch scaling, events fired
+  once per recorded timestamp through `EchoInteractor.TryExecute` (registry
+  resolve → replayable check → `CanInteract` → recorded-outcome restore).
+  Max concurrent Echoes enforced FIFO; completed Echoes linger briefly,
+  then despawn.
+- **Registry** (`InteractionRegistry`): static stable-ID → interactable map
+  (see D-010); interactables self-register in OnEnable/OnDisable.
+- **World state:** rewind moves the player only; switch states persist
+  (three-switch puzzle requirement). `SlidingDoor` polls its trigger switch
+  each frame — state-driven, so the player and an Echo open it identically.
 
 ## 7. Editor Tooling & Batch Commands
 

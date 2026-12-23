@@ -3,6 +3,54 @@
 Significant implementation decisions, newest first. Each entry notes status and
 reversibility.
 
+## D-012 — Echo replay restores recorded outcomes, not blind toggles
+
+**Date:** 2026-12-24 · **Status:** active
+
+`TimelineEvent.boolState` records the target's state **after** the live
+interaction (e.g. switch now ON). `SwitchObject.ReplayEchoInteraction` calls
+`SetState(evt.boolState)` instead of toggling. Without this, an Echo
+re-pressing an already-ON switch (the common case — the player left it on)
+would flip it OFF and undo the solution. `SetState` idempotence from M1
+makes outcome-restore a no-op when states already match. Regression-tested
+by `Echo_Replay_KeepsSwitchOn_WhenAlreadyOn`.
+
+## D-011 — Rewind is hold-to-scrub, not press-to-snap
+
+**Date:** 2026-12-24 · **Status:** active (amends the GDD v0.1 control note)
+
+The GDD described `Q` as "snap back to the recording start". Implemented
+instead: hold `Q` to scrub backward at `EchoConfig.RewindSpeed` (3× timeline
+speed); release confirms at the current point; scrubbing to the take start
+auto-completes (a quick tap therefore approximates the old snap). Scrubbing
+gives the player control over *how much* past to spend on an Echo — needed
+for multi-step puzzles. Player systems (controller, camera, recorder) are
+frozen during the scrub by disabling the components;
+`PlayerController.TeleportTo` restores pose and zeroes velocities on release.
+
+## D-010 — Static InteractionRegistry with explicit reset
+
+**Date:** 2026-12-24 · **Status:** active
+
+Echo playback resolves recorded targets through a static
+`InteractionRegistry` (stable-ID → `IInteractable`). Static mutable state is
+normally banned (Play Mode has no domain reload), so the map clears via
+`[RuntimeInitializeOnLoadMethod(SubsystemRegistration)]` and exposes
+`ClearAll()` for EditMode tests, where `OnEnable` never fires and tests must
+register/unregister manually. Destroyed entries are pruned lazily on resolve
+(interface references bypass Unity's null override).
+
+## D-009 — Take-based recording with synthetic sample timestamps
+
+**Date:** 2026-12-24 · **Status:** active
+
+`R` starts a **new take**, discarding the previous one (no continuous rolling
+capture). Samples use synthetic, evenly spaced timestamps
+(`nextSampleTime += 1/rate`) rather than wall-clock deltas: this guarantees
+strict ordering regardless of frame jitter, keeps `SampleAt` interpolation
+stable, and makes the 60 s window trim deterministic. Interaction events are
+stamped between samples (`lastSampleTime + accumulator`).
+
 ## D-008 — Raycast-augmented ground check (amends D-002)
 
 **Date:** 2026-12-24 · **Status:** active · **Reversible:** yes

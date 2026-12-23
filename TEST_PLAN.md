@@ -47,13 +47,36 @@ exit codes. Manual play checks happen in the editor when available.
 - Prompt appears/hides as the crosshair passes over the switch.
 - Visual feedback: switch material + indicator light toggle.
 
-## Milestone 2 — Time/Echo (planned; from master spec)
+## Milestone 2 — Time/Echo (implemented)
 
-Empty recording; max-duration recording; rewind before recording; repeated
-rewind; playback completion; multiple Echo playback; missing/disabled/destroyed
-interaction target; scene transition during recording; checkpoint restart during
-playback; Echo vs player on different switches; Echoes on the same switch;
-record/playback at different frame rates.
+### EditMode (new suites)
+
+| Test | Verifies |
+|---|---|
+| `RecordingDataTests.*` (12) | empty buffer; out-of-order writes ignored; position/yaw interpolation; yaw wrap through 360; clamping; window trimming; unreachable-event trimming; `CopyFrom` re-basing + event filtering; null/empty edges; `Clear` |
+| `InteractionRegistryTests.*` (6) | register/resolve round-trip; unknown/empty ids; unregister; same-id no-op unregister; duplicate keeps first; destroyed entries pruned lazily |
+| `EchoInteractorTests.*` (5) | recorded state applied; recorded OFF restored (not a blind toggle); unknown/disabled/inactive targets skipped with callback |
+| `StableIdTests.*` (1) | auto-generated ids: non-empty, stable per object, distinct across objects |
+
+### PlayMode (new suites; fake input, EchoConfig loaded from project assets)
+
+| Test | Verifies |
+|---|---|
+| `TimeRecorderTests.*` (5) | ~20 Hz sampling over 1 s; movement captured; interaction event captured with stable ID + resulting state; new take discards previous; `ClearTake` |
+| `RewindTests.*` (5) | hold-Q scrubs the player backward + freezes the controller; no-take no-op; scrub-to-start auto-completes + spawns an Echo; `R` starts a take via the controller; rewind consumes the take |
+| `EchoPlaybackTests.*` (7) | Echo follows the recorded path; keeps an already-ON switch ON (blind-toggle regression); restores ON after a reset to OFF; opens a wired `SlidingDoor`; despawn after completion + linger; FIFO recycling at max 3; null/empty spawn guards |
+
+### Manual (editor, human)
+
+- Record a walk to the main switch, flip it, rewind, release: the Echo
+  walks the same path and the chamber door sinks open.
+- Echo hologram reads as translucent cyan; no collision with the player.
+
+### Deferred (later milestones)
+
+Scene transition during recording; checkpoint restart during playback;
+record/playback at different frame rates (covered by game-time waits + the
+synthetic-timestamp design, D-009); Echo audio cues.
 
 ## Milestone 4 — AI (planned)
 
@@ -73,6 +96,10 @@ player-triggered activation; door completion condition.
 | 2026-12-23 | PlayMode | 7/9 passed (`Logs/playmode3.xml`) — 2 failures diagnosed |
 | 2026-12-24 | PlayMode | 9/9 passed (`Logs/playmode5.xml`) — after `Physics.SyncTransforms` fix in out-of-range test + raycast-augmented ground check (D-008) |
 | 2026-12-24 | EditMode (re-run on final code) | **14/14 passed** (`Logs/editmode3.xml`) |
+| 2026-12-24 | EditMode (M2) | 37/38 passed (`Logs/m2_editmode.xml`) — yaw-wrap expectation bug in the *test* fixed (`LerpAngle` returns 360 ≡ 0) |
+| 2026-12-24 | EditMode (M2 re-run) | **38/38 passed** (`Logs/m2_editmode2.xml`) |
+| 2026-12-24 | PlayMode (M2) | 23/26 passed (`Logs/m2_playmode.xml`) — 3 failures: the test rig spawns above the floor, so the camera settles below the pre-placed switch; tests now wait for grounding and re-place the switch on the settled camera ray |
+| 2026-12-24 | PlayMode (M2 re-run) | **26/26 passed** (`Logs/m2_playmode2.xml`) |
 
 ### Batch-mode testing notes (why some tests look unusual)
 
@@ -84,4 +111,6 @@ player-triggered activation; door completion condition.
   (per-frame moves too small to register contacts); the production ground
   check augments it with a short downward raycast (D-008).
 - A test caught a real bug: `SwitchObject.SetState` is idempotent (no event
-  when the state is unchanged) — required so Echo replay won't double-fire.
+  when the state is unchanged) — required so Echo replay won't double-fire.- The code-built player rig spawns 1.5 m above the floor; tests that
+  interact after a delay must first wait for grounding and re-place targets
+  on the settled camera ray.

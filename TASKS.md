@@ -25,15 +25,26 @@ Legend: [x] done & verified · [~] in progress · [ ] not started
 
 ## Milestone 2 — Time System
 
-- [ ] Recording data model (samples + timestamped interaction events)
-- [ ] Recording service (60 s ring buffer, 20 Hz, configurable)
-- [ ] Rewind (restore player start, preserve recording, reset transient state)
-- [ ] Echo prefab (translucent cyan holographic look, digital audio)
-- [ ] Echo playback (interpolated movement, once-per-event interactions)
-- [ ] Stable interaction-target registry (GUIDs), safe missing-target handling
-- [ ] One Echo first; raise to configurable max 3 after tests pass
+- [x] Recording data model (samples + timestamped interaction events,
+      `RecordingData` ring buffer with window trimming)
+- [x] Recording service (`TimeRecorder`: take-based, 60 s window, 20 Hz,
+      configurable via `EchoConfig` ScriptableObject)
+- [x] Rewind (`TimeController`: hold-Q scrub, player-only, systems frozen
+      during scrub, auto-complete at take start, `TeleportTo` restore)
+- [x] Echo body (code-built translucent cyan hologram capsule; prefab hook
+      exists for the art pass)
+- [x] Echo playback (`EchoPlayback`: interpolated movement, crouch scaling,
+      once-per-event interactions, linger + despawn)
+- [x] Stable interaction-target registry (GUID `StableId`s +
+      `InteractionRegistry`), safe missing-target handling
+- [x] Configurable max 3 Echoes with FIFO recycling — verified by test
+- [x] Echo chamber sandbox in the test scene (sliding door driven by the
+      main switch + console switch inside)
+- [x] EditMode tests — **24/24 new tests passed** (38/38 total)
+- [x] PlayMode tests — **17/17 new tests passed** (26/26 total)
 
-**Acceptance:** record → rewind → Echo reproduces the run.
+**Acceptance:** record → rewind → Echo reproduces the run. **Met**
+(`Logs/m2_editmode2.xml`, `Logs/m2_playmode2.xml`).
 
 ## Milestone 3 — Puzzle System
 
@@ -77,4 +88,5 @@ Legend: [x] done & verified · [~] in progress · [ ] not started
 
 - Low-ceiling stand-up check for crouch (add with level design).
 - URP adoption decision (D-001) before art pass.
-- Pause menu wiring (Pause action exists, no handler yet — UI milestone).
+- Pause menu wiring (Pause action exists, no handler yet — UI milestone).- Echo audio (spawn/playback digital texture) — audio milestone.
+- Echo visual is a placeholder capsule; replace with the art-pass hologram.

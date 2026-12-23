@@ -1,4 +1,5 @@
 using System;
+using EchoShift.TimeSystem;
 using UnityEngine;
 
 namespace EchoShift.Interaction
@@ -18,6 +19,19 @@ namespace EchoShift.Interaction
 
         /// <summary>Raised whenever the switch state changes, with the new state.</summary>
         public event Action<bool> StateChanged;
+
+        /// <summary>Resulting state to record for Echo replay.</summary>
+        public override bool CaptureReplayState() => IsOn;
+
+        /// <summary>
+        /// Echo replay restores the recorded outcome instead of toggling:
+        /// a switch the player turned ON stays ON when the Echo presses it.
+        /// </summary>
+        public override void ReplayEchoInteraction(GameObject echo, TimelineEvent evt)
+        {
+            SetState(evt.boolState);
+            RaiseInteracted(echo);
+        }
 
         public override void Interact(GameObject interactor)
         {

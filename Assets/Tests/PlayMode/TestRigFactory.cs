@@ -1,6 +1,7 @@
 using EchoShift.Interaction;
 using EchoShift.Player;
 using EchoShift.PlayerInput;
+using EchoShift.TimeSystem;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace EchoShift.Tests
     {
 
         private const string ConfigPath = "Assets/_Project/Config/PlayerConfig.asset";
+        private const string EchoConfigPath = "Assets/_Project/Config/EchoConfig.asset";
 
         public static (GameObject floor, GameObject player, FakeInputSource input) CreatePlayerRig()
         {
@@ -70,6 +72,41 @@ namespace EchoShift.Tests
             go.transform.position = cam.transform.position + cam.transform.forward * 2f;
             Physics.SyncTransforms();
             return (go, sw);
+        }
+
+        /// <summary>
+        /// Adds the temporal rig (recorder, rewind controller, Echo manager)
+        /// to an existing player rig. The EchoConfig asset is loaded from the
+        /// project, so tests use the same tunables as the built scene.
+        /// </summary>
+        public static (TimeRecorder recorder, TimeController controller, EchoManager echoManager)
+            CreateTimeRig(GameObject player, FakeInputSource input)
+        {
+            var echoConfig = AssetDatabase.LoadAssetAtPath<EchoConfig>(EchoConfigPath);
+            Assert.That(echoConfig, Is.Not.Null, "EchoConfig asset missing (run project setup first)");
+
+            var playerController = player.GetComponent<PlayerController>();
+            var interactor = player.GetComponentInChildren<PlayerInteractor>();
+            var playerCamera = player.GetComponentInChildren<PlayerCamera>();
+
+            var recorder = player.AddComponent<TimeRecorder>();
+            SetField(recorder, "config", echoConfig);
+            SetField(recorder, "interactor", interactor);
+            SetField(recorder, "playerController", playerController);
+
+            var echoManagerGo = new GameObject("TestEchoManager");
+            var echoManager = echoManagerGo.AddComponent<EchoManager>();
+            SetField(echoManager, "config", echoConfig);
+
+            var controller = player.AddComponent<TimeController>();
+            SetField(controller, "input", input);
+            SetField(controller, "recorder", recorder);
+            SetField(controller, "playerController", playerController);
+            SetField(controller, "playerCamera", playerCamera);
+            SetField(controller, "echoManager", echoManager);
+            SetField(controller, "config", echoConfig);
+
+            return (recorder, controller, echoManager);
         }
 
         private static void SetField(Object target, string fieldName, Object value)
